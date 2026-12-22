@@ -1,0 +1,76 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Ensure Android SDK 35 is installed
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "sdk.dir=$SDK_ROOT" > local.properties
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null || true
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Run unit tests & build debug APK
+        run: gradle testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Rename APK asset
+        run: |
+          TAG="${GITHUB_REF_NAME:-main}"
+          SAFE_TAG=$(echo "$TAG" | tr '/:' '-')
+          cp app/build/outputs/apk/debug/app-debug.apk "FlowLock-${SAFE_TAG}-debug.apk"
+          echo "APK_FILE=FlowLock-${SAFE_TAG}-debug.apk" >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlowLock-debug-apk
+          path: ${{ env.APK_FILE }}
+
+      - name: Publish GitHub Release on tag push
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.APK_FILE }}
+          name: "FlowLock ${{ github.ref_name }} — ColorOS 17 Suite"
+          body: |
+            ## Download & Install
+            Download **${{ env.APK_FILE }}** below and install it on your OPPO, OnePlus, or Realme device running ColorOS 17 (Android 14–17 supported, no root required).
+
+            ### Quick Setup
+            1. Open **FlowLock → Access** and grant **Modify system settings** (Tier 1).
+            2. For Secure & Global tweaks (Tier 2), enable **Developer options → USB debugging** + **Disable permission monitoring**, then run once via ADB:
+               ```bash
+               adb shell pm grant com.flowlock.coloros android.permission.WRITE_SECURE_SETTINGS
+               ```
+            3. Optionally pair & start **Shizuku** (Tier 3) for `wm density` DPI scaling and shell-level tweaks.
+
+            ### Highlights
+            - **6 Modules**: QuickStar, LockStar, FlowUp (Home Up), DisplayLab, SoundAssist, MultiStar
+            - **Profiles & Backup**: 6 one-tap routines, custom snapshots, JSON export/import, ADB script export, automatic original-value restore
+            - **Hidden Lab**: Safe launcher for buried ColorOS / Android settings panels
+            - **Settings Editor**: SetEdit-style browser/editor for `system`, `secure`, and `global`
+            - **Quick Settings Tiles**: *Flow Speed* (0.5x ↔ 1.0x) and *Peak Hz* (120Hz Lock ↔ Adaptive)
