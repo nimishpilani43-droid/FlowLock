@@ -1,0 +1,3 @@
+-keep class com.flowlock.coloros.IShellService { *; }
+-keep class com.flowlock.coloros.IShellService$Stub { *; }
+-keep class com.flowlock.coloros.core.ShellUserService { *; }

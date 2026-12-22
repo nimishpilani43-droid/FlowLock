@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FlowLock</string>
+    <string name="qs_tile_flow_speed">Flow Speed</string>
+    <string name="qs_tile_refresh_rate">Peak Hz</string>
+</resources>
