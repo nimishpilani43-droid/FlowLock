@@ -2,6 +2,11 @@
 
 **FlowLock** is a native Kotlin & Jetpack Compose customization hub inspired by Samsung Good Lock, designed for OPPO, OnePlus, and Realme devices running **ColorOS 17** (and compatible Android 14–17 builds) — **no root required**.
 
+## Download APK (Direct)
+
+- **[Download FlowLock-v1.0.0-debug.apk](https://github.com/nimishpilani43-droid/FlowLock/releases/download/v1.0.0/FlowLock-v1.0.0-debug.apk)** (~15.9 MB)
+- [View v1.0.0 Release Notes](https://github.com/nimishpilani43-droid/FlowLock/releases/tag/v1.0.0)
+
 ## Modules
 
 | Module | Good Lock Equivalent | Highlights |
